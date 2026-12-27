@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stock monitor dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAFAFA}
+a{color:#1F6FB5}a:hover{color:#174F82}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #FA8D3E;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%}
+.t th,.t td{border-bottom:1px solid #F0F1F3;padding:9px 8px;text-align:left;vertical-align:middle;font-size:14px;font-weight:400}
+.t thead th{font-size:11px;font-weight:600;color:#6B737C;text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid #E4E6E9}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.eye{margin:0;font-size:11px;font-weight:600;color:#6B737C;text-transform:uppercase;letter-spacing:.09em}
+.card{background:#FFFFFF;border:1px solid #ECEEF0;border-radius:14px;padding:24px;box-sizing:border-box;min-width:0}
+.fld{min-height:40px;padding:0 12px;border:1px solid #E0E3E6;border-radius:9px;background:#FFFFFF;font-size:14px}
+</style>
+</helmet>
+<div style="box-sizing: border-box; padding: 32px 24px 48px; background: #FAFAFA; color: #4A5159; font-family: 'DM Sans', system-ui, sans-serif; line-height: 1.5">
+<div style="max-width: 1440px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px">
+
+<header style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; gap: 10px; align-items: center">
+<span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 50%; background: #FA8D3E"></span>
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; color: #2E3338; letter-spacing: -0.01em">Stock monitor</h1>
+</div>
+<p style="margin: 0; font-size: 14px; color: #6B737C">Sunday 27 December 2026 · refreshed 07:00 · end-of-day prices · US and Europe</p>
+<p style="margin: 0; font-size: 13px; color: #7A3E00; background: #FFE9D2; padding: 3px 10px; border-radius: 999px; align-self: flex-start">Sample data. Every number, chart and event here is illustrative or simulated.</p>
+</div>
+<div style="display: flex; gap: 4px; padding: 4px; background: #F0F1F3; border-radius: 12px">
+<sc-for list="{{ books }}" as="b" hint-placeholder-count="2">
+<button onClick="{{ b.pick }}" aria-pressed="{{ b.on }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 9px; font-size: 14px; font-weight: 500; background: {{ b.bg }}; color: {{ b.fg }}">{{ b.label }}</button>
+</sc-for>
+</div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px">
+<section class="card" style="flex: 3 1 480px; display: flex; flex-direction: column; gap: 14px">
+<p class="eye">Macro regime, from hard data</p>
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; color: #2E3338">Late cycle, policy easing</h2>
+<p style="margin: 0; font-size: 14px; max-width: 60ch">Growth is slowing while central banks cut. Rate-sensitive and defensive sectors get a tailwind; cyclicals with weak orders get a headwind.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px">
+<div style="padding: 12px; background: #F7F8F9; border-radius: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #6B737C">US curve, 10y minus 2y</span><span class="num" style="font-size: 18px; color: #2E3338">+0.42 pp</span><span style="font-size: 12px; color: #1A5A94">Steepening, +0.31 in 3 months</span></div>
+<div style="padding: 12px; background: #F7F8F9; border-radius: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #6B737C">Fed funds, upper bound</span><span class="num" style="font-size: 18px; color: #2E3338">3.50 %</span><span style="font-size: 12px; color: #1A5A94">Easing, −0.50 in 3 months</span></div>
+<div style="padding: 12px; background: #F7F8F9; border-radius: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #6B737C">ECB deposit rate</span><span class="num" style="font-size: 18px; color: #2E3338">1.75 %</span><span style="font-size: 12px; color: #1A5A94">Easing, −0.25 in 3 months</span></div>
+<div style="padding: 12px; background: #F7F8F9; border-radius: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #6B737C">US CPI, year on year</span><span class="num" style="font-size: 18px; color: #2E3338">2.6 %</span><span style="font-size: 12px; color: #4A5159">Near target, −0.2 in 3 months</span></div>
+<div style="padding: 12px; background: #F7F8F9; border-radius: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #6B737C">Euro manufacturing PMI</span><span class="num" style="font-size: 18px; color: #2E3338">48.9</span><span style="font-size: 12px; color: #9B2C2C">Contracting, +0.7 in 3 months</span></div>
+<div style="padding: 12px; background: #F7F8F9; border-radius: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #6B737C">VIX, 20-day average</span><span class="num" style="font-size: 18px; color: #2E3338">17.8</span><span style="font-size: 12px; color: #4A5159">Calm, +2.1 in 3 months</span></div>
+</div>
+</section>
+
+<section class="card" style="flex: 2 1 340px; display: flex; flex-direction: column; gap: 10px">
+<p class="eye">Politics and news, read by Claude</p>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ events }}" as="e" hint-placeholder-count="5">
+<div style="display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid #F0F1F3">
+<div style="display: flex; flex-direction: column; min-width: 0">
+<span style="font-size: 14px; font-weight: 500; color: #2E3338">{{ e.title }}</span>
+<span style="font-size: 12px; color: #6B737C">{{ e.hits }} · {{ e.conf }} confidence · {{ e.n }} articles</span>
+</div>
+<span class="num" style="flex: none; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: {{ e.bg }}; color: #2E3338">{{ e.tag }}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section class="card" style="flex: 2 1 300px; display: flex; flex-direction: column; gap: 10px">
+<p class="eye">Changed since Friday</p>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="flex: none; margin-top: 7px; width: 7px; height: 7px; border-radius: 50%; background: #F07171"></span><span>European autos fell from −1 to −2 on macro and are now gated out.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="flex: none; margin-top: 7px; width: 7px; height: 7px; border-radius: 50%; background: #399EE6"></span><span>New event scored: EU chip subsidy package, a tailwind for European tech.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="flex: none; margin-top: 7px; width: 7px; height: 7px; border-radius: 50%; background: #399EE6"></span><span>The ECB cut its deposit rate by 0.25 pp, lifting utilities and staples.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="flex: none; margin-top: 7px; width: 7px; height: 7px; border-radius: 50%; background: #B8BDC3"></span><span>{{ changeNote }}</span></li>
+</ul>
+</section>
+</div>
+
+<section class="card" style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: baseline">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<p class="eye">Sector tilt from the regime</p>
+<p style="margin: 0; font-size: 13px; color: #6B737C">A sector at −2 on macro is gated out: its stocks stay listed but cannot rank as candidates.</p>
+</div>
+<div style="display: flex; gap: 5px; align-items: center; font-size: 12px; color: #6B737C">
+<span>Headwind</span>
+<span style="width: 18px; height: 10px; background: #F5A9A9; border-radius: 3px"></span>
+<span style="width: 18px; height: 10px; background: #FBDADA; border-radius: 3px"></span>
+<span style="width: 18px; height: 10px; background: #EEF0F2; border-radius: 3px"></span>
+<span style="width: 18px; height: 10px; background: #D3E8FA; border-radius: 3px"></span>
+<span style="width: 18px; height: 10px; background: #9CCBF2; border-radius: 3px"></span>
+<span>Tailwind</span>
+</div>
+</div>
+<div style="overflow-x: auto">
+<div style="min-width: 860px; display: grid; grid-template-columns: 120px repeat(9, minmax(0, 1fr)); gap: 3px">
+<sc-for list="{{ heat }}" as="c" hint-placeholder-count="50">
+<div class="{{ c.cls }}" style="padding: 8px; font-size: 13px; font-weight: {{ c.fw }}; background: {{ c.bg }}; color: {{ c.fg }}; border-radius: 6px">{{ c.text }}</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section class="card" style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<p class="eye">Factor weights, {{ bookName }}</p>
+<p style="margin: 0; font-size: 13px; color: #6B737C">{{ bookNote }}</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
+<span style="font-size: 13px; color: #6B737C">Presets</span>
+<sc-for list="{{ presets }}" as="p" hint-placeholder-count="4">
+<button onClick="{{ p.pick }}" style="min-height: 36px; padding: 0 14px; border: 1px solid #E0E3E6; border-radius: 999px; background: #FFFFFF; font-size: 13px">{{ p.label }}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<sc-for list="{{ weights }}" as="w" hint-placeholder-count="5">
+<div style="flex: 1 1 170px; display: flex; flex-direction: column; gap: 2px">
+<label for="{{ w.id }}" style="display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 500; color: #2E3338"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: {{ w.c }}"></span><span style="flex: 1">{{ w.label }}</span><span class="num" style="font-weight: 400">{{ w.share }}</span></label>
+<input id="{{ w.id }}" type="range" min="0" max="100" step="5" value="{{ w.v }}" onChange="{{ w.set }}" style="width: 100%; height: 30px; accent-color: {{ w.c }}">
+<span style="font-size: 12px; color: #6B737C">{{ w.hint }}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section class="card" style="flex: 3 1 640px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 3px; flex: 1 1 150px"><label for="f-q" style="font-size: 12px; color: #6B737C">Search</label><input id="f-q" class="fld" type="search" placeholder="Name or ticker" value="{{ f.q }}" onChange="{{ setQ }}"></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><label for="f-region" style="font-size: 12px; color: #6B737C">Region</label><select id="f-region" class="fld" value="{{ f.region }}" onChange="{{ setRegion }}"><option value="All">All</option><option value="US">US</option><option value="EU">Europe</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><label for="f-sector" style="font-size: 12px; color: #6B737C">Sector</label><select id="f-sector" class="fld" value="{{ f.sector }}" onChange="{{ setSector }}"><option value="All">All</option><option>Tech</option><option>Financials</option><option>Energy</option><option>Health care</option><option>Industrials</option><option>Defence</option><option>Autos</option><option>Utilities</option><option>Staples</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><label for="f-style" style="font-size: 12px; color: #6B737C">Category</label><select id="f-style" class="fld" value="{{ f.style }}" onChange="{{ setStyle }}"><option value="All">All</option><option>Dividend</option><option>Growth</option><option>Value</option><option>Quality</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><label for="f-cap" style="font-size: 12px; color: #6B737C">Size</label><select id="f-cap" class="fld" value="{{ f.cap }}" onChange="{{ setCap }}"><option value="All">All</option><option value="Large">Large cap</option><option value="Mid">Mid cap</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><label for="f-sort" style="font-size: 12px; color: #6B737C">Sort by</label><select id="f-sort" class="fld" value="{{ f.sort }}" onChange="{{ setSort }}"><option value="score">Score</option><option value="yld">Dividend yield</option><option value="mom">12-month momentum</option><option value="rsi">RSI</option></select></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 0; flex: 1 1 200px; max-width: 280px"><label for="f-yield" style="display: flex; justify-content: space-between; font-size: 12px; color: #6B737C"><span>Dividend yield at least</span><span class="num" style="color: #2E3338">{{ yieldLabel }}</span></label><input id="f-yield" type="range" min="0" max="6" step="0.5" value="{{ f.minYield }}" onChange="{{ setYield }}" style="width: 100%; height: 28px; accent-color: #FA8D3E"></div>
+<label style="display: flex; gap: 8px; align-items: center; min-height: 40px; font-size: 14px"><input type="checkbox" checked="{{ f.above200 }}" onChange="{{ setAbove }}" style="width: 18px; height: 18px; accent-color: #FA8D3E">Above 200-day average</label>
+<label style="display: flex; gap: 8px; align-items: center; min-height: 40px; font-size: 14px"><input type="checkbox" checked="{{ f.safeDiv }}" onChange="{{ setSafe }}" style="width: 18px; height: 18px; accent-color: #FA8D3E">Payout ratio under 75 %</label>
+<label style="display: flex; gap: 8px; align-items: center; min-height: 40px; font-size: 14px"><input type="checkbox" checked="{{ f.hideGated }}" onChange="{{ setGated }}" style="width: 18px; height: 18px; accent-color: #FA8D3E">Hide gated sectors</label>
+<span style="margin-left: auto; font-size: 13px; color: #6B737C">{{ countLabel }}</span>
+</div>
+<div style="overflow-x: auto">
+<table class="t" style="min-width: 740px">
+<thead><tr>
+<th scope="col" style="width: 5%">Pin</th>
+<th scope="col" style="width: 4%">#</th>
+<th scope="col" style="width: 25%">Stock</th>
+<th scope="col" style="width: 8%">Yield</th>
+<th scope="col" style="width: 7%">RSI</th>
+<th scope="col" style="width: 9%">12 mo</th>
+<th scope="col" style="width: 11%">60 days</th>
+<th scope="col" style="width: 16%">Score by factor</th>
+<th scope="col" style="width: 15%">Verdict</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="12">
+<tr>
+<td style="background: {{ r.bg }}"><input type="checkbox" aria-label="Pin {{ r.t }} to compare" checked="{{ r.pinned }}" onChange="{{ r.togglePin }}" style="width: 18px; height: 18px; accent-color: #FA8D3E"></td>
+<td class="num" style="background: {{ r.bg }}; color: #6B737C">{{ r.rank }}</td>
+<th scope="row" style="background: {{ r.bg }}"><button onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 44px; padding: 0; border: 0; background: none; text-align: left"><span style="font-size: 14px; font-weight: 500; color: #1F6FB5">{{ r.n }}</span><span style="font-size: 12px; color: #6B737C"><span class="num">{{ r.t }}</span> · {{ r.region }} · {{ r.s }}</span></button></th>
+<td class="num" style="background: {{ r.bg }}">{{ r.yldTxt }}</td>
+<td class="num" style="background: {{ r.bg }}">{{ r.rsi }}</td>
+<td class="num" style="background: {{ r.bg }}">{{ r.momTxt }}</td>
+<td style="background: {{ r.bg }}"><svg viewBox="0 0 84 24" aria-hidden="true" style="width: 84px; height: 24px; display: block"><polyline points="{{ r.spark }}" fill="none" stroke="#6B737C" stroke-width="1.5" stroke-linejoin="round"></polyline><circle cx="{{ r.sx }}" cy="{{ r.sy }}" r="2.5" fill="#FA8D3E"></circle></svg></td>
+<td style="background: {{ r.bg }}"><div style="display: flex; gap: 8px; align-items: center"><span class="num" style="flex: none; width: 24px; font-weight: 600; color: #2E3338">{{ r.score }}</span><span style="flex: 1; display: flex; gap: 2px; height: 8px"><sc-for list="{{ r.segs }}" as="g" hint-placeholder-count="5"><span style="width: {{ g.w }}; background: {{ g.c }}; border-radius: 2px"></span></sc-for></span></div></td>
+<td style="background: {{ r.bg }}"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 999px; background: {{ r.vbg }}; color: {{ r.vfg }}">{{ r.verdict }}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<sc-if value="{{ hasMore }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ toggleAll }}" style="align-self: center; min-height: 40px; padding: 0 18px; border: 1px solid #E0E3E6; border-radius: 999px; background: #FFFFFF; font-size: 13px">{{ moreLabel }}</button>
+</sc-if>
+</section>
+
+<section class="card" style="flex: 2 1 440px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; gap: 12px; justify-content: space-between; align-items: flex-start">
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; color: #2E3338">{{ sel.n }}</h2>
+<p style="margin: 0; font-size: 13px; color: #6B737C"><span class="num">{{ sel.t }}</span> · {{ sel.region }} · {{ sel.s }} · {{ sel.style }}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px"><span style="font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 999px; background: {{ sel.vbg }}; color: {{ sel.vfg }}">{{ sel.verdict }}</span><span style="font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #F3F4F5; color: #4A5159">{{ sel.agree }}</span></div>
+</div>
+<div style="flex: none; text-align: right"><div class="num" style="font-size: 44px; font-weight: 500; line-height: 1; color: #2E3338">{{ sel.score }}</div><div style="font-size: 12px; color: #6B737C">of 100</div></div>
+</div>
+
+<div style="display: flex; gap: 4px; padding: 4px; background: #F0F1F3; border-radius: 12px">
+<sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="3">
+<button onClick="{{ tb.pick }}" aria-pressed="{{ tb.on }}" style="flex: 1; min-height: 40px; border: 0; border-radius: 9px; font-size: 14px; font-weight: 500; background: {{ tb.bg }}; color: {{ tb.fg }}">{{ tb.label }}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{ tabT }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px">
+<span style="display: flex; gap: 5px; align-items: center"><span style="width: 14px; height: 2px; background: #2E3338"></span>Close</span>
+<span style="display: flex; gap: 5px; align-items: center"><span style="width: 14px; height: 2px; background: #399EE6"></span>50-day average</span>
+<span style="display: flex; gap: 5px; align-items: center"><span style="width: 14px; height: 2px; background: #FA8D3E"></span>200-day average</span>
+<span style="display: flex; gap: 5px; align-items: center"><span style="width: 14px; height: 8px; background: #E3F0FB; border-radius: 2px"></span>Bollinger band</span>
+</div>
+<p class="num" style="margin: 0; font-size: 12px; color: #4A5159; min-height: 18px">{{ sel.readout }}</p>
+<div onMouseMove="{{ hoverMove }}" onMouseLeave="{{ hoverOut }}" style="position: relative; display: flex; flex-direction: column; gap: 8px">
+<svg viewBox="0 0 520 170" role="img" aria-label="Simulated price over 180 sessions with 50-day and 200-day averages and Bollinger band" style="width: 100%; height: auto; display: block">
+<line x1="0" y1="20" x2="520" y2="20" stroke="#F0F1F3"></line><line x1="0" y1="85" x2="520" y2="85" stroke="#F0F1F3"></line><line x1="0" y1="150" x2="520" y2="150" stroke="#F0F1F3"></line>
+<polygon points="{{ sel.band }}" fill="#E3F0FB"></polygon>
+<polyline points="{{ sel.l200 }}" fill="none" stroke="#FA8D3E" stroke-width="2" stroke-linejoin="round"></polyline>
+<polyline points="{{ sel.l50 }}" fill="none" stroke="#399EE6" stroke-width="2" stroke-linejoin="round"></polyline>
+<polyline points="{{ sel.lpx }}" fill="none" stroke="#2E3338" stroke-width="2" stroke-linejoin="round"></polyline>
+<circle cx="{{ sel.ex }}" cy="{{ sel.ey }}" r="4.5" fill="#2E3338" stroke="#FFFFFF" stroke-width="2"></circle>
+</svg>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #6B737C"><span>RSI, 14 days</span><span>overbought above 70, oversold below 30</span></div>
+<svg viewBox="0 0 520 64" role="img" aria-label="RSI over 180 sessions" style="width: 100%; height: auto; display: block">
+<rect x="0" y="19" width="520" height="24" fill="#F7F8F9"></rect>
+<line x1="0" y1="19" x2="520" y2="19" stroke="#E4E6E9"></line><line x1="0" y1="43" x2="520" y2="43" stroke="#E4E6E9"></line>
+<polyline points="{{ sel.lrsi }}" fill="none" stroke="#A37ACC" stroke-width="2" stroke-linejoin="round"></polyline>
+</svg>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #6B737C"><span>MACD histogram, 12/26/9</span><span>above zero means momentum is building</span></div>
+<svg viewBox="0 0 520 64" role="img" aria-label="MACD histogram over 180 sessions" style="width: 100%; height: auto; display: block">
+<path d="{{ sel.mUp }}" stroke="#399EE6" stroke-width="2" fill="none"></path>
+<path d="{{ sel.mDn }}" stroke="#F07171" stroke-width="2" fill="none"></path>
+<line x1="0" y1="32" x2="520" y2="32" stroke="#B8BDC3"></line>
+</svg>
+<sc-if value="{{ sel.hovering }}" hint-placeholder-val="{{ false }}">
+<span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: {{ sel.hLeft }}; width: 1px; background: #6B737C; pointer-events: none"></span>
+</sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><p class="eye">11 indicators</p><span style="font-size: 13px; color: #2E3338">{{ sel.consensus }}</span></div>
+<div style="display: flex; gap: 2px; height: 8px"><span style="width: {{ sel.bullW }}; background: #399EE6; border-radius: 2px"></span><span style="width: {{ sel.neuW }}; background: #D5D9DD; border-radius: 2px"></span><span style="width: {{ sel.bearW }}; background: #F07171; border-radius: 2px"></span></div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ sel.checks }}" as="k" hint-placeholder-count="11">
+<div style="display: flex; gap: 10px; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #F0F1F3; font-size: 13px">
+<span>{{ k.k }}</span>
+<span style="display: flex; gap: 8px; align-items: center; flex: none"><span class="num" style="color: #2E3338">{{ k.v }}</span><span style="width: 62px; text-align: center; font-size: 12px; padding: 1px 0; border-radius: 999px; background: {{ k.bg }}; color: #2E3338">{{ k.tag }}</span></span>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ tabO }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p class="eye">Why this score</p>
+<sc-for list="{{ sel.parts }}" as="p" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 96px minmax(0, 1fr) 150px; gap: 10px; align-items: center; font-size: 13px">
+<span style="color: #2E3338">{{ p.label }}</span>
+<span style="height: 8px; background: #F0F1F3; border-radius: 0 4px 4px 0"><span style="display: block; height: 8px; width: {{ p.w }}; background: {{ p.c }}; border-radius: 0 4px 4px 0"></span></span>
+<span class="num" style="text-align: right">{{ p.calc }}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px">
+<sc-for list="{{ sel.facts }}" as="x" hint-placeholder-count="6">
+<div style="padding: 10px 12px; background: #F7F8F9; border-radius: 10px; display: flex; flex-direction: column"><span style="font-size: 12px; color: #6B737C">{{ x.k }}</span><span class="num" style="font-size: 16px; color: #2E3338">{{ x.v }}</span></div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p class="eye">Risk flags</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ sel.flags }}" as="x" hint-placeholder-count="2">
+<span style="font-size: 13px; padding: 3px 10px; border-radius: 999px; background: {{ x.bg }}; color: {{ x.fg }}">{{ x.text }}</span>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p class="eye">Thesis, written by Claude</p>
+<sc-for list="{{ sel.thesis }}" as="l" hint-placeholder-count="4">
+<p style="margin: 0; font-size: 14px">{{ l }}</p>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ tabD }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<p style="margin: 0; font-size: 15px; color: #2E3338">{{ sel.call }}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<div style="flex: 1 1 180px; padding: 14px; background: #F2F8FE; border-radius: 10px; display: flex; flex-direction: column; gap: 6px"><p class="eye" style="color: #1A5A94">Speaks for it</p><sc-for list="{{ sel.pros }}" as="x" hint-placeholder-count="3"><p style="margin: 0; font-size: 13px">{{ x }}</p></sc-for></div>
+<div style="flex: 1 1 180px; padding: 14px; background: #FEF4F4; border-radius: 10px; display: flex; flex-direction: column; gap: 6px"><p class="eye" style="color: #9B2C2C">Speaks against it</p><sc-for list="{{ sel.cons }}" as="x" hint-placeholder-count="2"><p style="margin: 0; font-size: 13px">{{ x }}</p></sc-for></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p class="eye">Levels to watch</p>
+<sc-for list="{{ sel.levels }}" as="x" hint-placeholder-count="4">
+<div style="display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #F0F1F3; font-size: 13px"><span>{{ x.k }}</span><span class="num" style="color: #2E3338">{{ x.v }}</span></div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p class="eye">What would change the call</p>
+<ul style="margin: 0; padding-left: 18px; font-size: 14px; display: flex; flex-direction: column; gap: 2px"><sc-for list="{{ sel.triggers }}" as="x" hint-placeholder-count="3"><li>{{ x }}</li></sc-for></ul>
+</div>
+</div>
+</sc-if>
+</section>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section class="card" style="flex: 3 1 640px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px"><p class="eye">Compare pinned stocks</p><p style="margin: 0; font-size: 13px; color: #6B737C">{{ pinNote }}</p></div>
+<div style="overflow-x: auto">
+<table class="t" style="min-width: 760px">
+<thead><tr>
+<th scope="col" style="width: 17%">Stock</th>
+<th scope="col" style="width: 7%">Score</th>
+<th scope="col" style="width: 8%">Chart</th>
+<th scope="col" style="width: 7%">Macro</th>
+<th scope="col" style="width: 8%">Politics</th>
+<th scope="col" style="width: 8%">Funda.</th>
+<th scope="col" style="width: 8%">Income</th>
+<th scope="col" style="width: 7%">Yield</th>
+<th scope="col" style="width: 6%">P/E</th>
+<th scope="col" style="width: 10%">vs 200-day</th>
+<th scope="col" style="width: 14%">Verdict</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{ pinned }}" as="r" hint-placeholder-count="3">
+<tr>
+<th scope="row"><span style="font-weight: 500; color: #2E3338">{{ r.n }}</span></th>
+<td class="num" style="font-weight: 600; color: #2E3338">{{ r.score }}</td>
+<td class="num">{{ r.tech }}</td>
+<td class="num">{{ r.macro }}</td>
+<td class="num">{{ r.pol }}</td>
+<td class="num">{{ r.fund }}</td>
+<td class="num">{{ r.inc }}</td>
+<td class="num">{{ r.yldTxt }}</td>
+<td class="num">{{ r.pe }}</td>
+<td class="num">{{ r.v200Txt }}</td>
+<td><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 999px; background: {{ r.vbg }}; color: {{ r.vfg }}">{{ r.verdict }}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="card" style="flex: 2 1 440px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px"><p class="eye">Backtest of these weights (simulated placeholder)</p><p style="margin: 0; font-size: 13px; color: #6B737C">Top 10 by score, rebalanced monthly, five years. Moves when you change the sliders.</p></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{ bt.stats }}" as="x" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #6B737C">{{ x.k }}</span><span class="num" style="font-size: 20px; color: #2E3338">{{ x.v }}</span><span class="num" style="font-size: 12px; color: #6B737C">{{ x.b }}</span></div>
+</sc-for>
+</div>
+<svg viewBox="0 0 520 150" role="img" aria-label="Simulated growth of 100 for the strategy and the benchmark over five years" style="width: 100%; height: auto; display: block">
+<line x1="0" y1="20" x2="520" y2="20" stroke="#F0F1F3"></line><line x1="0" y1="75" x2="520" y2="75" stroke="#F0F1F3"></line><line x1="0" y1="130" x2="520" y2="130" stroke="#E4E6E9"></line>
+<polyline points="{{ bt.bench }}" fill="none" stroke="#B8BDC3" stroke-width="2" stroke-linejoin="round"></polyline>
+<polyline points="{{ bt.strat }}" fill="none" stroke="#399EE6" stroke-width="2" stroke-linejoin="round"></polyline>
+<circle cx="440" cy="{{ bt.sy }}" r="4.5" fill="#399EE6" stroke="#FFFFFF" stroke-width="2"></circle>
+<text x="450" y="{{ bt.sty }}" font-size="12" fill="#2E3338" font-family="DM Sans, sans-serif">Strategy</text>
+<text x="450" y="{{ bt.bty }}" font-size="12" fill="#6B737C" font-family="DM Sans, sans-serif">Index</text>
+</svg>
+</section>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2700}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { book: 'core', sel: 'RHM', tab: 'T', showAll: false, hover: null, pins: ['RHM', 'ALV', 'MSFT'],
+      w: { core: [25, 25, 15, 25, 10], sat: [50, 20, 15, 10, 5] },
+      f: { q: '', region: 'All', sector: 'All', style: 'All', cap: 'All', sort: 'score', minYield: 0, above200: false, safeDiv: false, hideGated: false } };
+  }
+  base() {
+    if (this._base) return this._base;
+    const N = 300;
+    const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+    const ema = (a, n) => { const k = 2 / (n + 1); const o = [a[0]]; for (let i = 1; i < a.length; i++) o.push(a[i] * k + o[i - 1] * (1 - k)); return o; };
+    const sma = (a, n) => a.map((_, i) => mean(a.slice(Math.max(0, i - n + 1), i + 1)));
+    const gen = (t, drift, vol) => {
+      let seed = 7; for (const ch of t) seed = (seed * 31 + ch.charCodeAt(0)) % 2147483647;
+      const rnd = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647 - 0.5; };
+      const p = [100]; for (let i = 1; i < N; i++) p.push(p[i - 1] * (1 + drift / 252 + rnd() * vol * 3.46));
+      return { p, rnd };
+    };
+    const idx = gen('INDEX', 0.08, 0.008).p;
+    const STOCKS = [
+      ['NVDA', 'Nvidia', 'US', 'Tech', 'Large', 0, 2, 48, 88, 0.45, 0.028], ['MSFT', 'Microsoft', 'US', 'Tech', 'Large', 0.8, 25, 33, 90, 0.2, 0.015],
+      ['AAPL', 'Apple', 'US', 'Tech', 'Large', 0.5, 15, 31, 84, 0.1, 0.016], ['JPM', 'JPMorgan Chase', 'US', 'Financials', 'Large', 2.2, 28, 13, 78, 0.25, 0.016],
+      ['XOM', 'Exxon Mobil', 'US', 'Energy', 'Large', 3.4, 45, 14, 70, 0.03, 0.017], ['CVX', 'Chevron', 'US', 'Energy', 'Large', 4.3, 60, 15, 66, -0.02, 0.017],
+      ['LLY', 'Eli Lilly', 'US', 'Health care', 'Large', 0.7, 35, 42, 86, 0.1, 0.022], ['JNJ', 'Johnson & Johnson', 'US', 'Health care', 'Large', 3.1, 55, 16, 80, 0.08, 0.011],
+      ['CAT', 'Caterpillar', 'US', 'Industrials', 'Large', 1.6, 28, 18, 74, 0.15, 0.019], ['NEE', 'NextEra Energy', 'US', 'Utilities', 'Large', 2.9, 62, 21, 68, 0.14, 0.016],
+      ['LMT', 'Lockheed Martin', 'US', 'Defence', 'Large', 2.8, 48, 17, 72, 0.06, 0.014], ['KO', 'Coca-Cola', 'US', 'Staples', 'Large', 3.0, 72, 23, 76, 0.07, 0.01],
+      ['PG', 'Procter & Gamble', 'US', 'Staples', 'Large', 2.5, 60, 24, 78, 0.05, 0.01], ['F', 'Ford Motor', 'US', 'Autos', 'Large', 5.1, 95, 8, 42, -0.15, 0.024],
+      ['ASML', 'ASML Holding', 'EU', 'Tech', 'Large', 0.9, 28, 34, 88, 0.18, 0.024], ['SAP', 'SAP', 'EU', 'Tech', 'Large', 1.0, 40, 36, 82, 0.22, 0.017],
+      ['SIE', 'Siemens', 'EU', 'Industrials', 'Large', 2.6, 45, 19, 76, 0.2, 0.017], ['RHM', 'Rheinmetall', 'EU', 'Defence', 'Mid', 0.6, 30, 44, 80, 0.5, 0.03],
+      ['NOVO', 'Novo Nordisk', 'EU', 'Health care', 'Large', 2.1, 48, 19, 82, -0.25, 0.026], ['VOW3', 'Volkswagen', 'EU', 'Autos', 'Large', 6.4, 30, 4, 40, -0.12, 0.022],
+      ['ALV', 'Allianz', 'EU', 'Financials', 'Large', 4.6, 55, 12, 80, 0.18, 0.012], ['TTE', 'TotalEnergies', 'EU', 'Energy', 'Large', 5.4, 50, 9, 68, 0.04, 0.015],
+      ['IBE', 'Iberdrola', 'EU', 'Utilities', 'Large', 3.9, 65, 17, 72, 0.16, 0.012], ['NESN', 'Nestl\u00e9', 'EU', 'Staples', 'Large', 3.6, 68, 20, 70, -0.05, 0.011],
+      ['MUV2', 'Munich Re', 'EU', 'Financials', 'Large', 3.8, 45, 13, 82, 0.2, 0.013], ['ENR', 'Siemens Energy', 'EU', 'Industrials', 'Mid', 0, 0, 60, 55, 0.5, 0.034]
+    ];
+    const sgn = (v, d) => (v >= 0 ? '+' : '\u2212') + Math.abs(v).toFixed(d);
+    const B = ['Bullish', '#D3E8FA'], Nn = ['Neutral', '#EEF0F2'], R = ['Bearish', '#FBDADA'];
+    const rd = (good, bad) => (good ? B : bad ? R : Nn);
+    this._base = STOCKS.map(([t, n, r, s, cap, yld, payout, pe, fund, drift, vol]) => {
+      const g = gen(t, drift, vol), p = g.p, L = N - 1;
+      const s20 = sma(p, 20), s50 = sma(p, 50), s200 = sma(p, 200);
+      const sd = p.map((_, i) => { const a = p.slice(Math.max(0, i - 19), i + 1), m = mean(a); return Math.sqrt(mean(a.map((x) => (x - m) * (x - m)))); });
+      const up = s20.map((m, i) => m + 2 * sd[i]), lo = s20.map((m, i) => m - 2 * sd[i]);
+      const rsi = p.map((_, i) => { let ga = 0, lo2 = 0; for (let j = Math.max(1, i - 13); j <= i; j++) { const d = p[j] - p[j - 1]; if (d > 0) ga += d; else lo2 -= d; } return lo2 === 0 ? 100 : 100 - 100 / (1 + ga / lo2); });
+      const e12 = ema(p, 12), e26 = ema(p, 26), macd = e12.map((v, i) => v - e26[i]), sig = ema(macd, 9), hist = macd.map((v, i) => v - sig[i]);
+      const w14 = p.slice(L - 13), stoch = ((p[L] - Math.min(...w14)) / ((Math.max(...w14) - Math.min(...w14)) || 1)) * 100;
+      let atr = 0; for (let j = L - 13; j <= L; j++) atr += Math.abs(p[j] - p[j - 1]) / p[j - 1]; atr = (atr / 14) * 150;
+      const yr = p.slice(L - 251), hi52 = Math.max(...yr), lo52 = Math.min(...yr);
+      const v200 = (p[L] / s200[L] - 1) * 100, v20 = (p[L] / s20[L] - 1) * 100, v50 = (p[L] / s50[L] - 1) * 100;
+      const mom = (p[L] / p[L - 251] - 1) * 100, pos52 = ((p[L] - lo52) / ((hi52 - lo52) || 1)) * 100;
+      const rs = (p[L] / p[L - 126] - idx[L] / idx[L - 126]) * 100, pctB = ((p[L] - lo[L]) / ((up[L] - lo[L]) || 1)) * 100;
+      const cross = s50[L] > s200[L], hRise = hist[L] > hist[L - 5], R14 = Math.round(rsi[L]);
+      const mk = (k, v, tg, grp) => ({ k, v, tag: tg[0], bg: tg[1], grp });
+      const checks = [
+        mk('Price vs 200-day average', sgn(v200, 1) + ' %', rd(v200 > 2, v200 < -2), 'L'),
+        mk('50-day vs 200-day average', cross ? 'Golden cross' : 'Death cross', rd(cross, !cross), 'L'),
+        mk('12-month momentum', sgn(mom, 0) + ' %', rd(mom > 10, mom < 0), 'L'),
+        mk('Position in 52-week range', Math.round(pos52) + ' %', rd(pos52 > 65, pos52 < 30), 'L'),
+        mk('Relative strength vs index, 6 mo', sgn(rs, 1) + ' pp', rd(rs > 3, rs < -3), 'LS'),
+        mk('Price vs 20-day average', sgn(v20, 1) + ' %', rd(v20 > 0.5, v20 < -0.5), 'S'),
+        mk('RSI, 14 days', String(R14), rd(R14 >= 50 && R14 <= 70, R14 < 42 || R14 > 76), 'S'),
+        mk('MACD histogram', (hist[L] >= 0 ? 'Above zero, ' : 'Below zero, ') + (hRise ? 'rising' : 'falling'), rd(hist[L] > 0 && hRise, hist[L] < 0 && !hRise), 'S'),
+        mk('Bollinger %B', Math.round(pctB) + ' %', rd(pctB > 55 && pctB < 100, pctB < 25), 'S'),
+        mk('Stochastic %K, 14 days', String(Math.round(stoch)), rd(stoch > 55 && stoch < 90, stoch < 25), 'S'),
+        mk('Volatility, ATR as % of price', atr.toFixed(1) + ' %', rd(atr < 1.6, atr > 2.8), 'LS')
+      ];
+      const sc = (grp) => { const a = checks.filter((c) => c.grp.includes(grp)); return mean(a.map((c) => (c.tag === 'Bullish' ? 100 : c.tag === 'Neutral' ? 50 : 0))); };
+      const allSc = mean(checks.map((c) => (c.tag === 'Bullish' ? 100 : c.tag === 'Neutral' ? 50 : 0)));
+      const bull = checks.filter((c) => c.tag === 'Bullish').length, bear = checks.filter((c) => c.tag === 'Bearish').length;
+      const M = 180, o = N - M, win = (a) => a.slice(o);
+      const all = win(p).concat(win(s50), win(s200), win(up), win(lo)), mn = Math.min(...all), mx = Math.max(...all);
+      const X = (i) => 8 + (i / (M - 1)) * 504, Y = (v) => 160 - ((v - mn) / ((mx - mn) || 1)) * 150;
+      const line = (a, fy) => a.map((v, i) => X(i).toFixed(1) + ',' + fy(v).toFixed(1)).join(' ');
+      const hw = win(hist), hm = Math.max(...hw.map(Math.abs)) || 1;
+      let mUp = '', mDn = '';
+      hw.forEach((v, i) => { const seg = 'M' + X(i).toFixed(1) + ' 32V' + (32 - (v / hm) * 28).toFixed(1); if (v >= 0) mUp += seg; else mDn += seg; });
+      const sp = p.slice(N - 60), smn = Math.min(...sp), smx = Math.max(...sp);
+      const SX = (i) => 3 + (i / 59) * 76, SY = (v) => 21 - ((v - smn) / ((smx - smn) || 1)) * 18;
+      const style = yld >= 3 ? 'Dividend' : pe >= 30 ? 'Growth' : pe < 15 ? 'Value' : 'Quality';
+      const inc = yld === 0 ? 10 : Math.max(0, Math.min(100, Math.round(yld * 17 + 15 - (payout > 80 ? 30 : 0))));
+      return { t, n, r, s, cap, yld, payout, pe, fund, style, inc, checks, bull, bear, v200, v50, mom, rsi: R14, atr, hi52gap: (hi52 / p[L] - 1) * 100,
+        techL: Math.round(0.7 * sc('L') + 0.3 * allSc), techS: Math.round(0.7 * sc('S') + 0.3 * allSc),
+        wp: win(p), wrsi: win(rsi), whist: hw, M, Xs: Array.from({ length: M }, (_, i) => X(i)),
+        lpx: line(win(p), Y), l50: line(win(s50), Y), l200: line(win(s200), Y), lrsi: line(win(rsi), (v) => 60 - (v / 100) * 56),
+        band: line(win(up), Y) + ' ' + win(lo).map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).reverse().join(' '),
+        mUp, mDn, ex: X(M - 1).toFixed(1), ey: Y(p[L]).toFixed(1),
+        spark: sp.map((v, i) => SX(i).toFixed(1) + ',' + SY(v).toFixed(1)).join(' '), sx: SX(59).toFixed(1), sy: SY(sp[59]).toFixed(1),
+        earn: 5 + Math.floor((g.rnd() + 0.5) * 60), exdiv: 4 + Math.floor((g.rnd() + 0.5) * 70) };
+    });
+    return this._base;
+  }
+  renderVals() {
+    const st = this.state, f = st.f;
+    const SECT = ['Tech', 'Financials', 'Energy', 'Health care', 'Industrials', 'Defence', 'Autos', 'Utilities', 'Staples'];
+    const RN = { US: 'US', EU: 'Europe' };
+    const MACRO = {
+      US: { Tech: [1, 'falling rates support long-duration growth'], Financials: [0, 'a steeper curve offsets slower loan growth'], Energy: [0, 'no clear macro pull either way'], 'Health care': [1, 'defensive earnings are favoured late in the cycle'], Industrials: [-1, 'orders are slowing with the PMI below 50'], Defence: [1, 'budgets grow independently of the cycle'], Autos: [-1, 'consumer credit is tightening'], Utilities: [2, 'rate cuts lift bond-like dividend payers'], Staples: [1, 'steady demand is favoured late in the cycle'] },
+      EU: { Tech: [1, 'falling rates support long-duration growth'], Financials: [-1, 'ECB cuts compress bank margins'], Energy: [0, 'no clear macro pull either way'], 'Health care': [1, 'defensive earnings are favoured late in the cycle'], Industrials: [0, 'the PMI is stabilising just under 50'], Defence: [2, 'multi-year budget commitments are already funded'], Autos: [-2, 'weak demand meets heavy export exposure'], Utilities: [1, 'rate cuts lift bond-like dividend payers'], Staples: [1, 'steady demand is favoured late in the cycle'] }
+    };
+    const EVENTS = [
+      { title: 'NATO members commit to higher defence budgets', keys: ['EU|Defence', 'US|Defence'], d: 2, conf: 'high', n: 23 },
+      { title: 'US reviews tariffs on European cars', keys: ['EU|Autos'], d: -2, conf: 'medium', n: 17 },
+      { title: 'US drug pricing bill advances', keys: ['US|Health care', 'EU|Health care'], d: -1, conf: 'medium', n: 12 },
+      { title: 'Red Sea shipping disruption widens', keys: ['US|Energy', 'EU|Energy'], d: 1, conf: 'low', n: 9 },
+      { title: 'EU chip subsidy package agreed', keys: ['EU|Tech'], d: 1, conf: 'medium', n: 11 }
+    ];
+    const DIV = { '-2': '#F5A9A9', '-1': '#FBDADA', '0': '#EEF0F2', '1': '#D3E8FA', '2': '#9CCBF2' };
+    const FC = ['#399EE6', '#FA8D3E', '#A37ACC', '#86B300', '#F07171'];
+    const FN = ['Chart', 'Macro', 'Politics', 'Fundamentals', 'Income'];
+    const sign = (v) => (v > 0 ? '+' + v : v < 0 ? '\u2212' + Math.abs(v) : '0');
+    const sgn = (v, d) => (v >= 0 ? '+' : '\u2212') + Math.abs(v).toFixed(d);
+    const clamp = (v) => Math.max(-2, Math.min(2, v));
+    const polTilt = (key) => clamp(EVENTS.reduce((a, e) => a + (e.keys.includes(key) ? e.d : 0), 0));
+    const seg = (active) => ({ bg: active ? '#FFFFFF' : 'transparent', fg: active ? '#2E3338' : '#4A5159', on: active ? 'true' : 'false' });
+    const setF = (k, conv) => (ev) => this.setState({ f: { ...this.state.f, [k]: conv(ev.target) }, showAll: false });
+
+    const books = [['core', 'Long-term core'], ['sat', 'Short-term satellite']].map(([id, label]) => ({ label, ...seg(st.book === id), pick: () => this.setState({ book: id }) }));
+    const tabs = [['T', 'Technicals'], ['O', 'Overview'], ['D', 'Decision']].map(([id, label]) => ({ label, ...seg(st.tab === id), pick: () => this.setState({ tab: id }) }));
+    const events = EVENTS.map((e) => ({ title: e.title, conf: e.conf, n: e.n, bg: DIV[e.d], tag: (e.d > 0 ? 'Tailwind ' : 'Headwind ') + sign(e.d),
+      hits: e.keys.map((k) => { const [r, s] = k.split('|'); return RN[r] + ' ' + s.toLowerCase(); }).join(', ') }));
+
+    const hd = (text) => ({ text, bg: 'transparent', fg: '#6B737C', fw: 600, cls: '' });
+    const heat = [hd('')].concat(SECT.map(hd));
+    ['US', 'EU'].forEach((r) => {
+      [['macro', (s) => MACRO[r][s][0]], ['politics', (s) => polTilt(r + '|' + s)]].forEach(([name, fn]) => {
+        heat.push({ text: RN[r] + ' ' + name, bg: 'transparent', fg: '#2E3338', fw: 500, cls: '' });
+        SECT.forEach((s) => { const v = fn(s); heat.push({ text: sign(v) + (v === -2 && name === 'macro' ? ' gated' : ''), bg: DIV[v], fg: '#2E3338', fw: 400, cls: 'num' }); });
+      });
+    });
+
+    const w = st.w[st.book];
+    const sum = w.reduce((a, b) => a + b, 0) || 1;
+    const share = w.map((v) => v / sum);
+    const pct = (v) => Math.round(v * 100) + '%';
+    const HINT = ['Trend, momentum, RSI, MACD', 'Sector tilt from rates and growth', 'News events scored by Claude', 'Quality, growth and valuation', 'Dividend yield and its cover'];
+    const weights = FN.map((label, i) => ({ label, id: 'weight-' + i, v: w[i], c: FC[i], share: pct(share[i]), hint: HINT[i],
+      set: (ev) => this.setState({ w: { ...this.state.w, [st.book]: w.map((x, j) => (j === i ? Number(ev.target.value) : x)) } }) }));
+    const presets = [['Balanced', [20, 20, 20, 20, 20]], ['Trend follower', [60, 15, 10, 10, 5]], ['Macro first', [20, 40, 25, 10, 5]], ['Income', [15, 15, 10, 25, 35]]]
+      .map(([label, v]) => ({ label, pick: () => this.setState({ w: { ...this.state.w, [st.book]: v } }) }));
+
+    const VERD = [[72, 'Buy candidate', '#1F6FB5', '#FFFFFF'], [64, 'Candidate', '#D3E8FA', '#1A5A94'], [52, 'Watch', '#EEF0F2', '#4A5159'], [0, 'Avoid', '#FBDADA', '#9B2C2C']];
+    let all = this.base().map((b) => {
+      const tech = st.book === 'core' ? b.techL : b.techS;
+      const mt = MACRO[b.r][b.s][0], pt = polTilt(b.r + '|' + b.s);
+      const vals = [tech, 50 + 20 * mt, 50 + 20 * pt, b.fund, b.inc];
+      const score = Math.round(vals.reduce((a, v, i) => a + v * share[i], 0));
+      const gated = mt === -2;
+      const v = gated ? [0, 'Gated out', '#F5A9A9', '#7A1C1C'] : VERD.find((x) => score >= x[0]);
+      return { ...b, tech, macro: vals[1], pol: vals[2], vals, score, gated, mt, pt, region: RN[b.r], verdict: v[1], vbg: v[2], vfg: v[3],
+        yldTxt: b.yld ? b.yld.toFixed(1) + ' %' : '\u2013', momTxt: sgn(b.mom, 0) + ' %', v200Txt: sgn(b.v200, 1) + ' %',
+        segs: vals.map((x, i) => ({ w: (x * share[i]).toFixed(1) + '%', c: FC[i] })).filter((x) => parseFloat(x.w) >= 0.5) };
+    });
+    const key = { score: (x) => x.score, yld: (x) => x.yld, mom: (x) => x.mom, rsi: (x) => x.rsi }[f.sort];
+    all.sort((a, b) => (f.sort === 'score' ? a.gated - b.gated : 0) || key(b) - key(a));
+    const q = f.q.trim().toLowerCase();
+    const match = all.filter((x) => (f.region === 'All' || x.r === f.region) && (f.sector === 'All' || x.s === f.sector) && (f.style === 'All' || x.style === f.style)
+      && (f.cap === 'All' || x.cap === f.cap) && x.yld >= f.minYield && (!f.above200 || x.v200 > 0) && (!f.safeDiv || (x.yld > 0 && x.payout < 75)) && (!f.hideGated || !x.gated)
+      && (!q || x.n.toLowerCase().includes(q) || x.t.toLowerCase().includes(q)));
+    const cur = match.find((x) => x.t === st.sel) || match[0] || all[0];
+    const shown = st.showAll ? match : match.slice(0, 12);
+    const deco = (x, i) => ({ ...x, rank: i + 1, bg: x.t === cur.t ? '#FFF6EC' : 'transparent', on: x.t === cur.t ? 'true' : 'false', pinned: st.pins.includes(x.t),
+      pick: () => this.setState({ sel: x.t, hover: null }),
+      togglePin: () => this.setState({ pins: st.pins.includes(x.t) ? st.pins.filter((p) => p !== x.t) : st.pins.concat(x.t).slice(-5) }) });
+    const rows = shown.map(deco);
+    const pinned = all.filter((x) => st.pins.includes(x.t));
+
+    const hi = st.hover == null ? cur.M - 1 : st.hover;
+    const agreeN = cur.vals.filter((v) => v >= 55).length;
+    const horizon = st.book === 'core' ? 'months-to-years' : 'days-to-weeks';
+    const hitEvents = EVENTS.filter((e) => e.keys.includes(cur.r + '|' + cur.s)).map((e) => e.title.toLowerCase());
+    const where = cur.region + ' ' + cur.s.toLowerCase();
+    const pros = [], cons = [];
+    (cur.tech >= 60 ? pros : cur.tech < 45 ? cons : []).push('Chart: ' + cur.bull + ' of 11 indicators bullish, ' + cur.bear + ' bearish.');
+    (cur.mt > 0 ? pros : cur.mt < 0 ? cons : []).push('Macro: ' + MACRO[cur.r][cur.s][1] + '.');
+    (cur.pt > 0 ? pros : cur.pt < 0 ? cons : []).push('Politics: ' + hitEvents.join('; ') + '.');
+    (cur.fund >= 75 ? pros : cur.fund < 55 ? cons : []).push('Fundamentals: quality score ' + cur.fund + ' at a P/E of ' + cur.pe + '.');
+    if (cur.yld >= 3 && cur.payout <= 75) pros.push('Income: ' + cur.yld.toFixed(1) + ' % yield, covered at a ' + cur.payout + ' % payout.');
+    if (cur.payout > 80) cons.push('Income: a ' + cur.payout + ' % payout ratio leaves the dividend thinly covered.');
+    if (cur.rsi > 72) cons.push('Timing: RSI at ' + cur.rsi + ' is overbought, a pullback is likely.');
+    if (cur.gated) cons.push('Regime gate: ' + where + ' is blocked at \u22122 on macro.');
+    if (!pros.length) pros.push('No factor scores clearly in its favour right now.');
+    if (!cons.length) cons.push('No factor scores clearly against it right now.');
+    const flags = [];
+    const warn = (text) => flags.push({ text, bg: '#FBDADA', fg: '#9B2C2C' });
+    if (cur.gated) warn('Sector gated out');
+    if (cur.v200 < 0) warn('Below 200-day average');
+    if (cur.rsi > 72) warn('Overbought, RSI ' + cur.rsi);
+    if (cur.payout > 80) warn('Dividend cover thin');
+    if (cur.atr > 2.8) warn('High volatility');
+    if (cur.earn < 14) flags.push({ text: 'Earnings in ' + cur.earn + ' days', bg: '#FFE9D2', fg: '#7A3E00' });
+    if (!flags.length) flags.push({ text: 'None raised', bg: '#F3F4F5', fg: '#4A5159' });
+    const conv = cur.gated ? 'none' : cur.score >= 72 && agreeN >= 4 ? 'high' : cur.score >= 64 && agreeN >= 3 ? 'medium' : 'low';
+
+    const sel = { ...cur,
+      agree: agreeN + ' of 5 factors agree',
+      hovering: st.hover != null, hLeft: ((cur.Xs[hi] / 520) * 100).toFixed(2) + '%',
+      readout: (st.hover == null ? 'Latest' : (cur.M - 1 - hi) + ' sessions ago') + ' \u00b7 close ' + cur.wp[hi].toFixed(1) + ' \u00b7 RSI ' + Math.round(cur.wrsi[hi]) + ' \u00b7 MACD hist ' + sgn(cur.whist[hi], 2) + ' \u00b7 start = 100, simulated',
+      consensus: cur.bull + ' bullish \u00b7 ' + (11 - cur.bull - cur.bear) + ' neutral \u00b7 ' + cur.bear + ' bearish',
+      bullW: (cur.bull / 11) * 100 + '%', neuW: ((11 - cur.bull - cur.bear) / 11) * 100 + '%', bearW: (cur.bear / 11) * 100 + '%',
+      parts: FN.map((label, i) => ({ label, c: FC[i], w: cur.vals[i] + '%', calc: cur.vals[i] + ' \u00d7 ' + pct(share[i]) + ' = ' + (cur.vals[i] * share[i]).toFixed(1) })),
+      facts: [{ k: 'Dividend yield', v: cur.yldTxt }, { k: 'Payout ratio', v: cur.yld ? cur.payout + ' %' : '\u2013' }, { k: 'P/E', v: String(cur.pe) }, { k: 'Size', v: cur.cap + ' cap' }, { k: 'Quality score', v: String(cur.fund) }, { k: 'Ex-dividend', v: cur.yld ? 'in ' + cur.exdiv + ' days' : '\u2013' }],
+      flags, pros, cons,
+      thesis: [
+        (cur.tech >= 65 ? 'Trend and momentum are strong' : cur.tech >= 50 ? 'The trend is intact but momentum is mixed' : 'The trend is weak') + ' on the ' + horizon + ' horizon: ' + cur.bull + ' of 11 indicators are bullish.',
+        'Macro tilt for ' + where + ' is ' + sign(cur.mt) + ' because ' + MACRO[cur.r][cur.s][1] + '.',
+        hitEvents.length ? 'Political tilt is ' + sign(cur.pt) + ', driven by: ' + hitEvents.join('; ') + '.' : 'No scored political event touches this sector, so politics stays neutral.',
+        cur.yld ? 'It pays a ' + cur.yld.toFixed(1) + ' % dividend at a ' + cur.payout + ' % payout ratio.' : 'It pays no dividend, so the income factor counts against it.'
+      ],
+      call: cur.verdict + ' with ' + conv + ' conviction. A score of ' + cur.score + ' on the ' + horizon + ' book, with ' + agreeN + ' of 5 factors above 55.',
+      levels: [
+        { k: '50-day average', v: sgn(-cur.v50, 1) + ' % from last close' },
+        { k: '200-day average', v: sgn(-cur.v200, 1) + ' % from last close' },
+        { k: 'Stop idea, 2 \u00d7 ATR', v: '\u2212' + (cur.atr * 2).toFixed(1) + ' %' },
+        { k: '52-week high', v: '+' + cur.hi52gap.toFixed(1) + ' % from last close' },
+        { k: 'Next earnings', v: 'in ' + cur.earn + ' days' }
+      ],
+      triggers: [
+        cur.v200 > 0 ? 'A weekly close below the 200-day average.' : 'A weekly close back above the 200-day average.',
+        'The macro tilt for ' + where + ' moving ' + (cur.mt > 0 ? 'down to 0 or lower.' : 'up by one step or more.'),
+        'A new political event scored ' + (cur.pt >= 0 ? 'against' : 'in favour of') + ' this sector with medium or high confidence.'
+      ]
+    };
+
+    let seed = 11 + w.reduce((a, v, i) => a + v * (i + 3), 0);
+    const rnd = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647 - 0.5; };
+    const alpha = 0.01 + share[0] * 0.03 + share[1] * 0.035 + share[3] * 0.03 + share[2] * 0.01;
+    const bs = [100], ss = [100];
+    for (let i = 1; i <= 60; i++) { const m = rnd() * 0.09; bs.push(bs[i - 1] * (1 + 0.07 / 12 + m)); ss.push(ss[i - 1] * (1 + (0.07 + alpha) / 12 + m * 0.9 + rnd() * 0.03)); }
+    const bmn = Math.min(...bs, ...ss), bmx = Math.max(...bs, ...ss);
+    const BX = (i) => 8 + (i / 60) * 432, BY = (v) => 130 - ((v - bmn) / ((bmx - bmn) || 1)) * 112;
+    const bl = (a) => a.map((v, i) => BX(i).toFixed(1) + ',' + BY(v).toFixed(1)).join(' ');
+    const cagr = (a) => (Math.pow(a[60] / 100, 1 / 5) - 1) * 100;
+    const mdd = (a) => { let pk = a[0], d = 0; a.forEach((v) => { pk = Math.max(pk, v); d = Math.min(d, v / pk - 1); }); return d * 100; };
+    let wins = 0; for (let i = 1; i <= 60; i++) if (ss[i] / ss[i - 1] > bs[i] / bs[i - 1]) wins++;
+    const sY = BY(ss[60]), bY = BY(bs[60]);
+    const gap = Math.abs(sY - bY) < 14 ? (sY < bY ? [-6, 14] : [14, -6]) : [4, 4];
+    const bt = { strat: bl(ss), bench: bl(bs), sy: sY.toFixed(1), sty: (sY + gap[0]).toFixed(1), bty: (bY + gap[1]).toFixed(1),
+      stats: [{ k: 'Return per year', v: sgn(cagr(ss), 1) + ' %', b: 'index ' + sgn(cagr(bs), 1) + ' %' }, { k: 'Worst drawdown', v: sgn(mdd(ss), 0) + ' %', b: 'index ' + sgn(mdd(bs), 0) + ' %' }, { k: 'Months ahead of index', v: wins + ' of 60', b: Math.round((wins / 60) * 100) + ' %' }] };
+
+    const below = all.filter((x) => x.v200 < 0).length;
+    return { books, tabs, events, heat, weights, presets, rows, pinned, sel, bt, f,
+      tabT: st.tab === 'T', tabO: st.tab === 'O', tabD: st.tab === 'D',
+      bookName: st.book === 'core' ? 'long-term core' : 'short-term satellite',
+      bookNote: st.book === 'core' ? 'Weekly view, holding months to years. The chart factor uses trend and 12-month momentum.' : 'Daily view, holding days to weeks. The chart factor uses RSI, MACD and short averages.',
+      changeNote: below + ' of ' + all.length + ' stocks now trade below their 200-day average.',
+      yieldLabel: Number(f.minYield).toFixed(1) + ' %',
+      countLabel: 'Showing ' + rows.length + ' of ' + match.length + ' matches, ' + all.length + ' stocks in total',
+      hasMore: match.length > 12, moreLabel: st.showAll ? 'Show top 12 only' : 'Show all ' + match.length,
+      pinNote: pinned.length ? 'Tick Pin in the list to add or remove a stock. Up to five.' : 'Nothing pinned. Tick Pin in the list to compare stocks side by side.',
+      toggleAll: () => this.setState({ showAll: !st.showAll }),
+      setQ: setF('q', (t) => t.value), setRegion: setF('region', (t) => t.value), setSector: setF('sector', (t) => t.value), setStyle: setF('style', (t) => t.value),
+      setCap: setF('cap', (t) => t.value), setSort: setF('sort', (t) => t.value), setYield: setF('minYield', (t) => Number(t.value)),
+      setAbove: setF('above200', (t) => t.checked), setSafe: setF('safeDiv', (t) => t.checked), setGated: setF('hideGated', (t) => t.checked),
+      hoverMove: (ev) => { const b = ev.currentTarget.getBoundingClientRect(); const x = ((ev.clientX - b.left) / b.width) * 520; const i = Math.max(0, Math.min(cur.M - 1, Math.round(((x - 8) / 504) * (cur.M - 1)))); if (i !== this.state.hover) this.setState({ hover: i }); },
+      hoverOut: () => this.setState({ hover: null }) };
+  }
+}
+</script>
+</body>
+</html>
