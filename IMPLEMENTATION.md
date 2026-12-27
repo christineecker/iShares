@@ -81,7 +81,7 @@ mockup/             design reference
 ```
 
 Stack: Python 3.12 or newer, `uv` for the environment, `pandas`, `requests`,
-`yfinance`, `feedparser`, the `anthropic` SDK, SQLite from the standard
+`yfinance`, `feedparser`, the Claude Code CLI (`claude -p`, on the user's subscription), SQLite from the standard
 library. Dashboard in plain HTML, CSS and JavaScript with inline SVG charts, as
 in the mockup. No front-end framework, no chart library, no build step.
 
@@ -104,6 +104,9 @@ paid source can replace it later without touching callers.
 Cache every download in SQLite keyed by source, series and date. A failed
 source must not stop the run: reuse the last good value and mark it stale in
 the output so the dashboard can show it.
+
+Chosen growth pulse (2026-12-27): EU economic sentiment indicator (Eurostat) for
+Europe, Philadelphia Fed manufacturing survey for the US.
 
 ## 6. The five factors
 
@@ -324,7 +327,6 @@ Ask these at the start of the implementation session. Defaults in brackets.
 - **Splits and dividends.** Use adjusted closes for indicators.
 - **Unofficial data.** `yfinance` can change or rate-limit without notice.
   Throttle requests and keep the cache.
-- **API key.** Read the Claude API key from the environment. Never commit it;
-  add `.env` and `data/` to `.gitignore` in the first commit.
+- **Claude access.** Through the logged-in Claude Code CLI, no API key. Add `.env` and `data/` to `.gitignore` in the first commit.
 - **This is not investment advice.** Keep the wording "candidate" and "idea"
   throughout; the tool ranks, the user decides.

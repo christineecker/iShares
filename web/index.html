@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock monitor dashboard</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#FAFAFA;--card:#FFFFFF;--soft:#F7F8F9;--track:#F0F1F3;--line:#E4E6E9;--card-line:#ECEEF0;--field-line:#E0E3E6;
+  --ink:#2E3338;--text:#4A5159;--muted:#6B737C;--faint:#B8BDC3;
+  --link:#1F6FB5;--link-hover:#174F82;--blue-ink:#1A5A94;--red-ink:#9B2C2C;--warn-ink:#7A3E00;--warn-bg:#FFE9D2;--accent:#FA8D3E;
+  /* factor colours, fixed order: chart, macro, politics, fundamentals, income */
+  --f1:#399EE6;--f2:#FA8D3E;--f3:#A37ACC;--f4:#86B300;--f5:#F07171;
+  /* tilt scale -2..+2 */
+  --t-2:#F5A9A9;--t-1:#FBDADA;--t0:#EEF0F2;--t1:#D3E8FA;--t2:#9CCBF2;
+}
+body{margin:0;background:var(--page);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;line-height:1.5}
+a{color:var(--link)}a:hover{color:var(--link-hover)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+svg{display:block}
+h1,h2,p{margin:0}
+.page{box-sizing:border-box;padding:32px 24px 48px}
+.wrap{max-width:1440px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+.row{display:flex;flex-wrap:wrap;gap:24px}
+.top{align-items:flex-start}
+.col{display:flex;flex-direction:column}
+.between{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.card{background:var(--card);border:1px solid var(--card-line);border-radius:14px;padding:24px;box-sizing:border-box;min-width:0;display:flex;flex-direction:column;gap:12px}
+.eye{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.09em}
+.sub{font-size:13px;color:var(--muted)}
+.small{font-size:12px;color:var(--muted)}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+td.num{white-space:nowrap}
+.chip{display:inline-block;white-space:nowrap;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px}
+.notice{font-size:13px;color:var(--warn-ink);background:var(--warn-bg);padding:3px 10px;border-radius:12px;align-self:flex-start}
+.seg{display:flex;gap:4px;padding:4px;background:var(--track);border-radius:12px}
+.seg button{min-height:44px;padding:0 18px;border:0;border-radius:9px;font-size:14px;font-weight:500;background:transparent;color:var(--text)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.pill{min-height:36px;padding:0 14px;border:1px solid var(--field-line);border-radius:999px;background:var(--card);font-size:13px}
+.fld{min-height:40px;padding:0 12px;border:1px solid var(--field-line);border-radius:9px;background:var(--card);font-size:14px}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:12px;color:var(--muted)}
+.check{display:flex;gap:8px;align-items:center;min-height:40px;font-size:14px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.scroll{overflow-x:auto}
+.t{border-collapse:separate;border-spacing:0;width:100%}
+.t th,.t td{border-bottom:1px solid var(--track);padding:9px 8px;text-align:left;vertical-align:middle;font-size:14px;font-weight:400}
+.t thead th{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--line)}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.t tr.on>*{background:#FFF6EC}
+.t tr.on .name{font-weight:600}
+.pick{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:44px;padding:0;border:0;background:none;text-align:left}
+.heat{border-collapse:separate;border-spacing:3px;width:100%;table-layout:fixed}
+.heat th,.heat td{padding:8px;font-size:13px;text-align:left;border-radius:6px;vertical-align:bottom;overflow-wrap:anywhere}
+.heat thead th{font-size:11.5px;font-weight:600;color:var(--muted);padding:8px 6px;hyphens:auto}
+.heat tbody th{font-weight:500;color:var(--ink)}
+.heat td{color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{padding:10px 12px;background:var(--soft);border-radius:10px;display:flex;flex-direction:column;gap:2px}
+.line{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--track);font-size:13px}
+.tag{width:62px;text-align:center;font-size:12px;padding:1px 0;border-radius:999px;color:var(--ink)}
+.sw{display:inline-block;width:14px;border-top:2px solid}
+.legend{display:flex;gap:5px;align-items:center}
+.scrolly{max-height:360px;overflow-y:auto}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="wrap">
+
+<header class="between" style="align-items:flex-end;gap:16px">
+  <div class="col" style="gap:6px">
+    <div style="display:flex;gap:10px;align-items:center">
+      <span aria-hidden="true" style="width:14px;height:14px;border-radius:50%;background:var(--accent)"></span>
+      <h1 style="font-size:24px;font-weight:600;color:var(--ink);letter-spacing:-0.01em">Stock monitor</h1>
+    </div>
+    <p id="dateline" style="font-size:14px;color:var(--muted)">Loading data…</p>
+    <p id="stale" class="notice" role="status" hidden></p>
+    <p id="sample" class="notice" role="status" hidden></p>
+  </div>
+  <div id="books" class="seg" role="group" aria-label="Book" hidden>
+    <button type="button" data-book="core">Long-term core</button>
+    <button type="button" data-book="sat">Short-term satellite</button>
+  </div>
+</header>
+
+<noscript><p class="notice">This dashboard needs JavaScript.</p></noscript>
+<p id="nodata" class="notice" role="alert" hidden></p>
+
+<main id="main" class="col" style="gap:24px" hidden>
+
+<div class="row">
+  <section class="card" style="flex:3 1 480px;gap:14px">
+    <p class="eye">Macro regime, from hard data</p>
+    <h2 id="regime-name" style="font-size:22px;font-weight:600;color:var(--ink)"></h2>
+    <p id="regime-desc" style="font-size:14px;max-width:60ch"></p>
+    <div id="tiles" class="tiles"></div>
+  </section>
+  <section class="card" style="flex:2 1 340px;gap:10px">
+    <p class="eye">Politics and news, read by Claude</p>
+    <div id="events" class="col scrolly" tabindex="0" role="region" aria-label="News events"></div>
+  </section>
+  <section class="card" style="flex:2 1 300px;gap:10px">
+    <p class="eye">Changed since the previous run</p>
+    <ul id="changes" class="col scrolly" tabindex="0" aria-label="Changes" style="margin:0;padding:0;list-style:none;gap:10px;font-size:14px"></ul>
+  </section>
+</div>
+
+<section class="card" style="gap:14px">
+  <div class="between" style="align-items:baseline">
+    <div class="col" style="gap:2px">
+      <p class="eye">Sector tilt from the regime</p>
+      <p class="sub">A sector at −2 on macro is gated out: its stocks stay listed but cannot rank as candidates.</p>
+    </div>
+    <div class="small" style="display:flex;gap:5px;align-items:center">
+      <span>Headwind</span>
+      <span style="width:18px;height:10px;background:var(--t-2);border-radius:3px"></span>
+      <span style="width:18px;height:10px;background:var(--t-1);border-radius:3px"></span>
+      <span style="width:18px;height:10px;background:var(--t0);border-radius:3px"></span>
+      <span style="width:18px;height:10px;background:var(--t1);border-radius:3px"></span>
+      <span style="width:18px;height:10px;background:var(--t2);border-radius:3px"></span>
+      <span>Tailwind</span>
+    </div>
+  </div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Sector tilt grid"><table id="heat" class="heat"></table></div>
+</section>
+
+<section class="card" style="gap:18px">
+  <div class="between">
+    <div class="col" style="gap:2px">
+      <p id="weights-title" class="eye"></p>
+      <p id="book-note" class="sub"></p>
+    </div>
+    <div id="presets" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="sub">Presets</span></div>
+  </div>
+  <div id="weights" style="display:flex;flex-wrap:wrap;gap:20px"></div>
+</section>
+
+<div class="row top">
+  <section class="card" style="flex:3 1 640px;gap:16px">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+      <div class="field" style="flex:1 1 150px"><label for="f-q">Search</label><input id="f-q" data-f="q" class="fld" type="search" placeholder="Name or ticker"></div>
+      <div class="field"><label for="f-region">Region</label><select id="f-region" data-f="region" class="fld"><option value="All">All</option><option value="US">US</option><option value="EU">Europe</option></select></div>
+      <div class="field"><label for="f-sector">Sector</label><select id="f-sector" data-f="sector" class="fld"><option value="All">All</option></select></div>
+      <div class="field"><label for="f-style">Category</label><select id="f-style" data-f="style" class="fld"><option value="All">All</option><option>Dividend</option><option>Growth</option><option>Value</option><option>Quality</option></select></div>
+      <div class="field"><label for="f-cap">Size</label><select id="f-cap" data-f="cap" class="fld"><option value="All">All</option><option value="Large">Large cap</option><option value="Mid">Mid cap</option><option value="Small">Small cap</option></select></div>
+      <div class="field"><label for="f-sort">Sort by</label><select id="f-sort" data-f="sort" class="fld"><option value="score">Score</option><option value="yld">Dividend yield</option><option value="mom">12-month momentum</option><option value="rsi">RSI</option></select></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center">
+      <div class="col" style="flex:1 1 200px;max-width:280px">
+        <label for="f-yield" class="small" style="display:flex;justify-content:space-between"><span>Dividend yield at least</span><span id="yield-label" class="num" style="color:var(--ink)"></span></label>
+        <input id="f-yield" data-f="minYield" type="range" min="0" max="6" step="0.5" style="width:100%;height:28px;accent-color:var(--accent)">
+      </div>
+      <label class="check"><input type="checkbox" data-f="above200">Above 200-day average</label>
+      <label class="check"><input type="checkbox" data-f="safeDiv">Payout ratio under 75 %</label>
+      <label class="check"><input type="checkbox" data-f="hideGated">Hide gated sectors</label>
+      <span id="count" class="sub" role="status" style="margin-left:auto"></span>
+    </div>
+    <div class="scroll">
+      <table class="t" style="min-width:740px">
+        <thead><tr>
+          <th scope="col" style="width:5%">Pin</th>
+          <th scope="col" style="width:4%">#</th>
+          <th scope="col" style="width:25%">Stock</th>
+          <th scope="col" style="width:8%">Yield</th>
+          <th scope="col" style="width:7%">RSI</th>
+          <th scope="col" style="width:9%">12 mo</th>
+          <th scope="col" style="width:11%">60 days</th>
+          <th scope="col" style="width:16%">Score by factor</th>
+          <th scope="col" style="width:15%">Verdict</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <button id="more" type="button" class="pill" style="align-self:center;min-height:40px;padding:0 18px" hidden></button>
+  </section>
+
+  <section class="card" style="flex:2 1 440px;gap:18px" aria-label="Selected stock">
+    <div id="sel-head" style="display:flex;gap:12px;justify-content:space-between;align-items:flex-start"></div>
+    <div id="tabs" class="seg" role="group" aria-label="Detail view">
+      <button type="button" data-tab="T" style="flex:1;min-height:40px">Technicals</button>
+      <button type="button" data-tab="O" style="flex:1;min-height:40px">Overview</button>
+      <button type="button" data-tab="D" style="flex:1;min-height:40px">Decision</button>
+    </div>
+    <div id="tab-body" class="col" style="gap:16px"></div>
+  </section>
+</div>
+
+<div class="row top">
+  <section class="card" style="flex:3 1 640px">
+    <div class="col" style="gap:2px"><p class="eye">Compare pinned stocks</p><p id="pin-note" class="sub"></p></div>
+    <div class="scroll">
+      <table class="t" style="min-width:760px">
+        <thead><tr>
+          <th scope="col" style="width:17%">Stock</th>
+          <th scope="col" style="width:7%">Score</th>
+          <th scope="col" style="width:8%">Chart</th>
+          <th scope="col" style="width:7%">Macro</th>
+          <th scope="col" style="width:8%">Politics</th>
+          <th scope="col" style="width:8%">Funda.</th>
+          <th scope="col" style="width:8%">Income</th>
+          <th scope="col" style="width:7%">Yield</th>
+          <th scope="col" style="width:6%">P/E</th>
+          <th scope="col" style="width:10%">vs 200-day</th>
+          <th scope="col" style="width:14%">Verdict</th>
+        </tr></thead>
+        <tbody id="pinned"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="flex:2 1 440px">
+    <div class="col" style="gap:2px"><p class="eye">Backtest of these weights</p><p id="bt-sub" class="sub"></p></div>
+    <div id="bt" class="col" style="gap:12px"></div>
+  </section>
+</div>
+
+</main>
+</div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

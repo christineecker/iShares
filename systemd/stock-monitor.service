@@ -1,0 +1,13 @@
+[Unit]
+Description=Stock monitor daily run
+
+[Service]
+Type=oneshot
+# adjust the paths if the project, uv or claude live elsewhere
+WorkingDirectory=%h/Projects/iShares
+# the run calls `claude` (the logged-in Claude Code CLI), which systemd's default PATH misses
+Environment=PATH=/home/linuxbrew/.linuxbrew/bin:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/linuxbrew/.linuxbrew/bin/uv run python -m monitor.run
+StandardOutput=append:%h/Projects/iShares/data/monitor.log
+StandardError=inherit
